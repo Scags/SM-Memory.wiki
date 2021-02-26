@@ -418,8 +418,8 @@ methodmap CTakeDamageInfo
 
 	public float GetBaseDamage()
 	{
-//		if( BaseDamageIsValid() )
-//			return this.m_flBaseDamage;
+		if( this.BaseDamageIsValid() )
+			return this.m_flBaseDamage;
 
 		// No one ever specified a base damage, so just return damage.
 		return this.m_flDamage;
