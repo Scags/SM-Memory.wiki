@@ -416,6 +416,11 @@ methodmap CTakeDamageInfo
 		this.m_hDamageBonusProvider = GetEntityHandle(pProvider);
 	}
 
+	public bool BaseDamageIsValid()
+	{
+		return (this.m_flBaseDamage != 0.0);
+	}
+
 	public float GetBaseDamage()
 	{
 		if( this.BaseDamageIsValid() )
@@ -423,11 +428,6 @@ methodmap CTakeDamageInfo
 
 		// No one ever specified a base damage, so just return damage.
 		return this.m_flDamage;
-	}
-
-	public bool BaseDamageIsValid()
-	{
-		return (this.m_flBaseDamage != 0.0);
 	}
 
 	public Vector GetDamageForce()
