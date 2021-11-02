@@ -68,7 +68,7 @@ methodmap PlayerData
 
 # Recreate Valve Classes in SourcePawn
 <details>
-<summary>click</summary>
+<summary>Click</summary>
 
 ```cpp
 enum struct _Vector
