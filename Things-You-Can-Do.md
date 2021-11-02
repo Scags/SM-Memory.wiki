@@ -1,4 +1,7 @@
-Make actual, real, classes
+# Make Actual, Real Classes
+
+<details>
+<summary>Click</summary>
 
 ```cpp
 // For sanity
@@ -61,8 +64,12 @@ methodmap PlayerData
 #undef qget
 #undef qset
 ```
+</details>
 
-Recreate Valve classes in SourcePawn
+# Recreate Valve Classes in SourcePawn
+<details>
+<summary>click</summary>
+
 ```cpp
 enum struct _Vector
 {
@@ -531,3 +538,87 @@ methodmap CTakeDamageInfo
 	}
 };
 ```
+</details>
+
+# Hook a Function from Any Library
+
+<details>
+<summary>Click</summary>
+
+```cpp
+#include <smmem>
+#include <dhooks>
+
+public void OnPluginStart()
+{
+	DynLib lib = new DynLib("./tf/addons/sourcemod/bin/sourcemod.logic");
+	Address func = lib.ResolveSymbol("_ZN6Logger8LogErrorEPKcz");
+
+	if (func == Address_Null)
+		SetFailState("Could not find Logger::LogErrorEx");
+
+	DynamicDetour detour = new DynamicDetour(func, CallConv_CDECL, ReturnType_Void);
+	detour.AddParam(HookParamType_Int);
+	detour.AddParam(HookParamType_CharPtr);
+ 	detour.AddParam(HookParamType_Int);
+	detour.Enable(Hook_Pre, Logger_LogErrorEx);
+	detour.Enable(Hook_Post, Logger_LogErrorExPost);
+
+	func = lib.ResolveSymbol("_ZN6Logger15LogToOpenFileExEP8_IO_FILEPKcPc");
+	detour = new DynamicDetour(func, CallConv_CDECL, ReturnType_Void);
+	detour.AddParam(HookParamType_Int);
+	detour.AddParam(HookParamType_Int);
+	detour.AddParam(HookParamType_CharPtr);
+ 	detour.AddParam(HookParamType_Int);
+	detour.Enable(Hook_Pre, Logger_LogToOpenFile);
+
+
+	delete lib;
+
+	RegServerCmd("sm_logerror", MakeLogError);
+}
+
+public Action MakeLogError(int args)
+{
+	LogError("hi %s %d", "asd", 1);
+	return Plugin_Handled;
+}
+
+static bool g_Start;
+public MRESReturn Logger_LogErrorEx(DHookParam hParams)
+{
+	g_Start = true;
+}
+
+public MRESReturn Logger_LogErrorExPost(DHookParam hParams)
+{
+	g_Start = false;
+}
+
+static bool g_InCall;
+public MRESReturn Logger_LogToOpenFile(DHookParam hParams)
+{
+	if (!g_Start)
+		return MRES_Ignored;
+
+	if (g_InCall)
+	{
+		PrintToServer("LogHook: Breaking recursion.")
+		return MRES_Ignored;
+	}
+
+	g_InCall = true;
+
+	char buffer[1024];
+	hParams.GetString(3, buffer, sizeof(buffer));
+	PrintToServer("%s", buffer);
+
+	char buffer2[1024];
+	VAFormat(buffer2, sizeof(buffer2), buffer, hParams.Get(4));
+	PrintToServer("%s", buffer2);
+
+	g_InCall = false;
+	return MRES_Ignored;
+}
+```
+</details>
